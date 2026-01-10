@@ -643,7 +643,7 @@ class UsersController < ApplicationController
       return render json: failed_json.merge(errors: [error])
     end
 
-    if User.where(staged: false).find_by_email(email).present?
+    if User.where(staged: false, email: email).present?
       error = User.new.errors.full_message(:email, I18n.t(:"errors.messages.taken"))
       return render json: failed_json.merge(errors: [error])
     end
