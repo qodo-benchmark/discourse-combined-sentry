@@ -157,6 +157,19 @@ RSpec.describe Admin::DashboardController do
     end
   end
 
+  describe "#general" do
+    let(:test_admin) { Fabricate(:admin) }
+
+    context "when logged in as an admin" do
+      before { sign_in(test_admin) }
+
+      it "accepts custom date range query parameters" do
+        get "/admin/dashboard/general.json?period=custom&start_date=2024-01-01&end_date=2024-01-31"
+        expect(response.status).to eq(200)
+      end
+    end
+  end
+
   describe "#new_features" do
     after { DiscourseUpdates.clean_state }
 
