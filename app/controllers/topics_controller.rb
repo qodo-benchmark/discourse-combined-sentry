@@ -937,16 +937,17 @@ class TopicsController < ApplicationController
     params.require(:topic_id)
     params.require(:username)
 
-    guardian.ensure_can_change_post_owner!
+    new_owner = User.find_by(username: params[:username])
+    topic = Topic.find_by(id: params[:topic_id].to_i)
 
     begin
       PostOwnerChanger.new(
         post_ids: params[:post_ids].to_a,
-        topic_id: params[:topic_id].to_i,
-        new_owner: User.find_by(username: params[:username]),
+        topic: topic,
+        new_owner: new_owner,
         acting_user: current_user,
       ).change_owner!
-      render json: success_json
+      render json: success_json, status: :ok
     rescue ArgumentError
       render json: failed_json, status: :unprocessable_entity
     end
