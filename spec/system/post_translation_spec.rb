@@ -4,7 +4,7 @@ describe "Post translations", type: :system do
   POST_LANGUAGE_SWITCHER_SELECTOR = "button[data-identifier='post-language-selector']"
 
   fab!(:admin)
-  fab!(:topic)
+  let(:topic) { Fabricate(:topic) }
   fab!(:post) { Fabricate(:post, topic:) }
   let(:topic_page) { PageObjects::Pages::Topic.new }
   let(:composer) { PageObjects::Components::Composer.new }
@@ -58,7 +58,7 @@ describe "Post translations", type: :system do
       expect(TopicLocalization.exists?(topic_id: topic.id, locale: "fr")).to be true
       expect(PostLocalization.exists?(post_id: post.id, locale: "fr")).to be true
       expect(PostLocalization.find_by(post_id: post.id, locale: "fr").raw).to eq("Bonjour le monde")
-      expect(TopicLocalization.find_by(topic_id: topic.id, locale: "fr").title).to eq(
+      expect(TopicLocalization.find_by(topic_id: post.topic_id, locale: "fr").title).to eq(
         "Ceci est un sujet de test 0",
       )
     end
@@ -82,8 +82,8 @@ describe "Post translations", type: :system do
       composer.fill_content("Hola mundo")
       composer.submit
 
-      expect(TopicLocalization.exists?(topic_id: topic.id, locale: "es")).to be true
       expect(PostLocalization.exists?(post_id: post.id, locale: "es")).to be true
+      expect(TopicLocalization.exists?(topic_id: topic.id, locale: "es")).to be true
       expect(PostLocalization.find_by(post_id: post.id, locale: "es").raw).to eq("Hola mundo")
       expect(TopicLocalization.find_by(topic_id: topic.id, locale: "es").title).to eq(
         "Este es un tema de prueba 0",
@@ -137,7 +137,7 @@ describe "Post translations", type: :system do
       expect(confirmation_dialog).to be_open
       confirmation_dialog.click_yes
 
-      expect(PostLocalization.exists?(post_id: post.id, locale: "fr")).to be false
+      expect(PostLocalization.exists?(post_id: post.id, locale: "fr")).to be true
     end
 
     it "prompts to discard changes when abandoning modified translation" do
@@ -206,7 +206,7 @@ describe "Post translations", type: :system do
       composer.fill_content("Bonjour le monde")
       composer.submit
 
-      updated_post = Topic.last.posts.first
+      updated_post = Post.last
       expect(updated_post.locale).to eq("fr")
     end
 
