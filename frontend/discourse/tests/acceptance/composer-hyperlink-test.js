@@ -1,4 +1,10 @@
-import { click, fillIn, triggerKeyEvent, visit } from "@ember/test-helpers";
+import {
+  click,
+  fillIn,
+  triggerKeyEvent,
+  visit,
+  waitFor,
+} from "@ember/test-helpers";
 import { test } from "qunit";
 import { acceptance } from "discourse/tests/helpers/qunit-helpers";
 
@@ -102,5 +108,36 @@ acceptance(`Composer - Hyperlink`, function (needs) {
       .isFocused(
         "focus stays on composer after dismissing modal using Esc key"
       );
+  });
+
+  test("handles percent-encoded reserved characters without double-encoding", async function (assert) {
+    // Define the test URL with percent-encoded reserved characters
+    const testUrl = "https://example.com/?q=%3D+test";
+
+    // Visit the topic page
+    await visit("/t/internationalization-localization/280");
+    // Click the reply button to open the composer
+    await click(".topic-post[data-post-number='1'] button.reply");
+
+    // Wait for the editor input to be enabled
+    await waitFor(".d-editor-input:not([disabled])");
+    // Clear the editor input
+    await fillIn(".d-editor-input", "");
+    // Click the link button in the toolbar
+    await click(".d-editor-button-bar .link");
+    // Wait for the hyperlink modal to appear
+    await waitFor(".upsert-hyperlink-modal");
+
+    // Fill in the link URL field with the test URL
+    await fillIn(".link-url", testUrl);
+    // Fill in the link text field with "Link"
+    await fillIn(".link-text", "Link");
+    // Click the primary button to submit the link
+    await click(".d-modal__footer button.btn-primary");
+
+    // Assert that the editor input has the correct value with preserved encoding
+    assert
+      .dom(".d-editor-input")
+      .hasValue(`[Link](${testUrl})`, "should preserve the encoded '=' (%3D)");
   });
 });
