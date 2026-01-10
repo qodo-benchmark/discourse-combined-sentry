@@ -57,18 +57,7 @@ module Reports::FlagsStatus
 
       sql = <<~SQL
       WITH period_actions AS (
-      SELECT id,
-      post_action_type_id,
-      created_at,
-      agreed_at,
-      disagreed_at,
-      deferred_at,
-      agreed_by_id,
-      disagreed_by_id,
-      deferred_by_id,
-      post_id,
-      user_id,
-      COALESCE(disagreed_at, agreed_at, deferred_at) AS responded_at
+      SELECT *
       FROM post_actions
       WHERE post_action_type_id IN (#{flag_types.values.join(",")})
         AND created_at >= '#{report.start_date}'
